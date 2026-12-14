@@ -78,6 +78,11 @@
     <string name="unsaved_changes_desc">Ce dessin contient des modifications non enregistrées. Si vous quittez sans enregistrer, elles seront perdues.</string>
     <string name="discard">Ignorer</string>
     <string name="keep_drawing">Continuer à dessiner</string>
+    <string name="restore_draft_title">Restaurer le dessin non enregistré ?</string>
+    <string name="restore_draft_desc">« %1$s » contient des modifications qui n'ont pas été enregistrées à la fermeture de Canvas.</string>
+    <string name="restore">Restaurer</string>
+    <string name="not_now">Plus tard</string>
+    <string name="draft_restored">Modifications non enregistrées restaurées</string>
     <string name="rename">Renommer</string>
     <string name="focus_mode">Mode concentration</string>
     <string name="exit_focus_mode">Quitter le mode concentration</string>

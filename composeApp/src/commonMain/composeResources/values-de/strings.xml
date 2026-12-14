@@ -78,6 +78,11 @@
     <string name="unsaved_changes_desc">Diese Zeichnung enthält nicht gespeicherte Änderungen. Wenn Sie sie ohne Speichern verlassen, gehen die Änderungen verloren.</string>
     <string name="discard">Verwerfen</string>
     <string name="keep_drawing">Weiterzeichnen</string>
+    <string name="restore_draft_title">Nicht gespeicherte Zeichnung wiederherstellen?</string>
+    <string name="restore_draft_desc">„%1$s“ enthält Änderungen, die beim Schließen von Canvas nicht gespeichert wurden.</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="not_now">Später</string>
+    <string name="draft_restored">Nicht gespeicherte Änderungen wiederhergestellt</string>
     <string name="rename">Umbenennen</string>
     <string name="focus_mode">Fokusmodus</string>
     <string name="exit_focus_mode">Fokusmodus beenden</string>

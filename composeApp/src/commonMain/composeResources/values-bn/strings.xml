@@ -78,6 +78,11 @@
     <string name="unsaved_changes_desc">এই অঙ্কনে এমন পরিবর্তন আছে যা সংরক্ষণ করা হয়নি। সংরক্ষণ না করে বেরিয়ে গেলে সেগুলি হারিয়ে যাবে।</string>
     <string name="discard">বাদ দিন</string>
     <string name="keep_drawing">আঁকা চালিয়ে যান</string>
+    <string name="restore_draft_title">সংরক্ষণ না করা অঙ্কন ফিরিয়ে আনবেন?</string>
+    <string name="restore_draft_desc">“%1$s”-এ এমন পরিবর্তন আছে যা Canvas বন্ধ হওয়ার সময় সংরক্ষণ করা হয়নি।</string>
+    <string name="restore">ফিরিয়ে আনুন</string>
+    <string name="not_now">এখন নয়</string>
+    <string name="draft_restored">সংরক্ষণ না করা পরিবর্তন ফিরিয়ে আনা হয়েছে</string>
     <string name="rename">নাম পরিবর্তন করুন</string>
     <string name="focus_mode">ফোকাস মোড</string>
     <string name="exit_focus_mode">ফোকাস মোড থেকে বেরিয়ে আসুন</string>

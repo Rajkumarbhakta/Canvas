@@ -78,6 +78,11 @@
     <string name="unsaved_changes_desc">Este dibujo tiene cambios sin guardar. Si sale sin guardar, se perderán.</string>
     <string name="discard">Descartar</string>
     <string name="keep_drawing">Seguir dibujando</string>
+    <string name="restore_draft_title">¿Restaurar el dibujo sin guardar?</string>
+    <string name="restore_draft_desc">«%1$s» tiene cambios que no se guardaron cuando se cerró Canvas.</string>
+    <string name="restore">Restaurar</string>
+    <string name="not_now">Ahora no</string>
+    <string name="draft_restored">Cambios sin guardar restaurados</string>
     <string name="rename">Renombrar</string>
     <string name="focus_mode">Modo de enfoque</string>
     <string name="exit_focus_mode">Salir del modo de enfoque</string>

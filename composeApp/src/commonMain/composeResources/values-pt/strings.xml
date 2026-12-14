@@ -78,6 +78,11 @@
     <string name="unsaved_changes_desc">Este desenho tem alterações não salvas. Se você sair sem salvar, elas serão perdidas.</string>
     <string name="discard">Descartar</string>
     <string name="keep_drawing">Continuar desenhando</string>
+    <string name="restore_draft_title">Restaurar desenho não salvo?</string>
+    <string name="restore_draft_desc">“%1$s” tem alterações que não foram salvas quando o Canvas foi fechado.</string>
+    <string name="restore">Restaurar</string>
+    <string name="not_now">Agora não</string>
+    <string name="draft_restored">Alterações não salvas restauradas</string>
     <string name="rename">Renomear</string>
     <string name="focus_mode">Modo foco</string>
     <string name="exit_focus_mode">Sair do modo foco</string>

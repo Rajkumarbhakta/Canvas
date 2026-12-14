@@ -78,6 +78,11 @@
     <string name="unsaved_changes_desc">इस ड्राइंग में ऐसे बदलाव हैं जो सहेजे नहीं गए हैं। बिना सहेजे बाहर जाने पर वे खो जाएँगे।</string>
     <string name="discard">छोड़ दें</string>
     <string name="keep_drawing">ड्रॉ करना जारी रखें</string>
+    <string name="restore_draft_title">बिना सहेजी ड्राइंग वापस लाएँ?</string>
+    <string name="restore_draft_desc">“%1$s” में ऐसे बदलाव हैं जो Canvas बंद होने पर सहेजे नहीं गए थे।</string>
+    <string name="restore">वापस लाएँ</string>
+    <string name="not_now">अभी नहीं</string>
+    <string name="draft_restored">बिना सहेजे बदलाव वापस लाए गए</string>
     <string name="rename">नाम बदलें</string>
     <string name="focus_mode">फ़ोकस मोड</string>
     <string name="exit_focus_mode">फ़ोकस मोड से बाहर निकलें</string>

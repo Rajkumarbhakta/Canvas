@@ -21,6 +21,10 @@ class DrawingViewModel(
     val hasUnsavedChanges = repository.hasUnsavedChanges
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    init {
+        viewModelScope.launch { repository.keepDraftUpToDate() }
+    }
+
     fun updateDrawingName(name: String) = repository.updateDrawingName(name)
 
     suspend fun buildCanvasFile(): ByteArray = repository.buildCanvasFile()
@@ -32,6 +36,9 @@ class DrawingViewModel(
      */
     suspend fun saveDesignNow(drawingState: DrawingState, name: String) =
         withContext(Dispatchers.IO) { repository.saveDesign(drawingState, name) }
+
+    /** Throws away the draft; returns once it is gone, so it is safe to leave after. */
+    suspend fun discardDraft() = repository.discardDraft()
 
     fun onAction(action: DrawingAction) {
         when (action) {
@@ -58,11 +65,15 @@ class DrawingViewModel(
                 repository.saveDesign(action.drawingState, action.name)
             }
 
+            // ── Drafts ─────────────────────────────────────────────────────────
+            DrawingAction.SaveDraft -> viewModelScope.launch { repository.syncDraft() }
+
             // ── UI dialogs ─────────────────────────────────────────────────────
             DrawingAction.OnCloseNameEditDialog -> repository.showHideNameEditorDialog(false)
             DrawingAction.OnOpenNameEditDialog -> repository.showHideNameEditorDialog(true)
             DrawingAction.OnOpenUnsavedChangesDialog -> repository.showHideUnsavedChangesDialog(true)
             DrawingAction.OnCloseUnsavedChangesDialog -> repository.showHideUnsavedChangesDialog(false)
+            DrawingAction.OnDraftRestoredShown -> repository.onDraftRestoredShown()
             DrawingAction.OnEnterFullScreen -> repository.changeFullScreen(true)
             DrawingAction.OnExitFullScreen -> repository.changeFullScreen(false)
             DrawingAction.OnEraserSelected -> repository.changeEraserSelection(true)

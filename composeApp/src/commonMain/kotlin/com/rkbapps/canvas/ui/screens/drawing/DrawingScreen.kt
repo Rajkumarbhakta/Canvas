@@ -25,12 +25,15 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import canvas.composeapp.generated.resources.Res
+import canvas.composeapp.generated.resources.draft_restored
 import canvas.composeapp.generated.resources.drawing_saved
 import canvas.composeapp.generated.resources.file_export_failed
 import canvas.composeapp.generated.resources.file_exported
@@ -124,11 +127,33 @@ fun DrawingScreen(
                 }
             },
             onDiscard = {
-                viewModel.onAction(DrawingAction.OnCloseUnsavedChangesDialog)
-                leave()
+                if (!isLeaving) {
+                    isLeaving = true
+                    viewModel.onAction(DrawingAction.OnCloseUnsavedChangesDialog)
+                    scope.launch {
+                        // Remove the draft first, or it would be offered again next time.
+                        viewModel.discardDraft()
+                        navController.navigateUp()
+                    }
+                }
             },
             onDismiss = { viewModel.onAction(DrawingAction.OnCloseUnsavedChangesDialog) }
         )
+    }
+
+    // ── Drafts: unsaved work survives the app being closed or killed ─────────
+    // Drafts are also written every few seconds while drawing; this catches the
+    // last strokes before the system gets a chance to close the app.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.onAction(DrawingAction.SaveDraft)
+    }
+
+    val draftRestoredMessage = stringResource(Res.string.draft_restored)
+    LaunchedEffect(uiState.isDraftRestored) {
+        if (uiState.isDraftRestored) {
+            viewModel.onAction(DrawingAction.OnDraftRestoredShown)
+            showMessage(draftRestoredMessage)
+        }
     }
 
     // ── Export as a Canvas file (paged drawings, where files are supported) ───
