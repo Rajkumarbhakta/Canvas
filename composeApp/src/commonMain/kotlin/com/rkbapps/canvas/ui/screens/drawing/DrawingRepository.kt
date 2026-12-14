@@ -23,8 +23,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -48,6 +51,20 @@ class DrawingRepository(
     private val _uiState = MutableStateFlow(DrawingScreenState())
     val uiState = _uiState.asStateFlow()
 
+    // ── Unsaved changes ───────────────────────────────────────────────────────
+
+    /** What the drawing looked like when it was last loaded or saved. */
+    private val savedContent = MutableStateFlow(DrawingContent.of(_state.value, ""))
+
+    /**
+     * True while what is on screen differs from what was last saved, so leaving
+     * the screen would lose work. Tool choices, zoom and undo history don't count.
+     */
+    val hasUnsavedChanges: Flow<Boolean> =
+        combine(_state, _currentDesign, savedContent) { state, design, saved ->
+            DrawingContent.of(state, design.name) != saved
+        }.distinctUntilChanged()
+
     // ── Init: load existing design ────────────────────────────────────────────
 
     init {
@@ -58,6 +75,7 @@ class DrawingRepository(
                 val designWithPaths = drawingDao.getDesignWithPathsByStringId(it)
                 if (designWithPaths != null) {
                     val design = designWithPaths.toDomain()
+                    savedContent.value = DrawingContent.of(design.state, design.name)
                     _currentDesign.update { design }
                     _state.update { design.state }
                     // Propagate legacy flag into UI state
@@ -70,6 +88,8 @@ class DrawingRepository(
             CoroutineScope(Dispatchers.Default).launch {
                 val untitled = getString(Res.string.untitled_drawing)
                 _currentDesign.update { if (it.name.isBlank()) it.copy(name = untitled) else it }
+                // The default name alone is not a change worth saving.
+                savedContent.update { if (it.name.isBlank()) it.copy(name = untitled) else it }
             }
         }
     }
@@ -78,6 +98,10 @@ class DrawingRepository(
 
     fun showHideNameEditorDialog(value: Boolean) {
         _uiState.update { it.copy(isEditDrawingNameDialogVisible = value) }
+    }
+
+    fun showHideUnsavedChangesDialog(value: Boolean) {
+        _uiState.update { it.copy(isUnsavedChangesDialogVisible = value) }
     }
 
     fun changeFullScreen(value: Boolean) {
@@ -480,6 +504,8 @@ class DrawingRepository(
 
         val newDbId = drawingDao.upsertDesignWithPaths(current.toEntity(), current.toPathEntities())
         _currentDesign.update { current.copy(pId = newDbId) }
+        // Strokes drawn while the save ran are still unsaved: compare against the snapshot.
+        savedContent.value = DrawingContent.of(drawingState, name)
     }
 
     /**

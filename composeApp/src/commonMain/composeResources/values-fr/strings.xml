@@ -74,6 +74,10 @@
     <string name="tool_shape">Forme</string>
     <string name="save">Enregistrer</string>
     <string name="drawing_saved">Dessin enregistré</string>
+    <string name="unsaved_changes_title">Enregistrer les modifications ?</string>
+    <string name="unsaved_changes_desc">Ce dessin contient des modifications non enregistrées. Si vous quittez sans enregistrer, elles seront perdues.</string>
+    <string name="discard">Ignorer</string>
+    <string name="keep_drawing">Continuer à dessiner</string>
     <string name="rename">Renommer</string>
     <string name="focus_mode">Mode concentration</string>
     <string name="exit_focus_mode">Quitter le mode concentration</string>

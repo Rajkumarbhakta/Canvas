@@ -5,6 +5,8 @@ import com.rkbapps.canvas.ui.screens.drawing.utils.ShapeType
 
 data class DrawingScreenState(
     val isEditDrawingNameDialogVisible: Boolean = false,
+    /** Shown when the user tries to leave a drawing that has unsaved changes. */
+    val isUnsavedChangesDialogVisible: Boolean = false,
     val isEraserSelected: Boolean = false,
     val isFullScreen: Boolean = false,
     val isSelectionMode: Boolean = false,

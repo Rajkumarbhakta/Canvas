@@ -74,6 +74,10 @@
     <string name="tool_shape">Shape</string>
     <string name="save">Save</string>
     <string name="drawing_saved">Drawing saved</string>
+    <string name="unsaved_changes_title">Save your changes?</string>
+    <string name="unsaved_changes_desc">This drawing has changes that haven't been saved. If you leave without saving, they will be lost.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_drawing">Keep drawing</string>
     <string name="rename">Rename</string>
     <string name="focus_mode">Focus mode</string>
     <string name="exit_focus_mode">Exit focus mode</string>

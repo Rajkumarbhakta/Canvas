@@ -38,7 +38,9 @@ import canvas.composeapp.generated.resources.clear_page_title
 import canvas.composeapp.generated.resources.delete
 import canvas.composeapp.generated.resources.delete_page_desc
 import canvas.composeapp.generated.resources.delete_page_title
+import canvas.composeapp.generated.resources.discard
 import canvas.composeapp.generated.resources.done
+import canvas.composeapp.generated.resources.keep_drawing
 import canvas.composeapp.generated.resources.page_a3_landscape
 import canvas.composeapp.generated.resources.page_a3_portrait
 import canvas.composeapp.generated.resources.page_a4_landscape
@@ -50,6 +52,9 @@ import canvas.composeapp.generated.resources.page_size_desc
 import canvas.composeapp.generated.resources.page_square
 import canvas.composeapp.generated.resources.paper_color
 import canvas.composeapp.generated.resources.pick_a_color
+import canvas.composeapp.generated.resources.save
+import canvas.composeapp.generated.resources.unsaved_changes_desc
+import canvas.composeapp.generated.resources.unsaved_changes_title
 import com.github.skydoves.colorpicker.compose.AlphaSlider
 import com.github.skydoves.colorpicker.compose.BrightnessSlider
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
@@ -95,6 +100,35 @@ fun DeletePageDialog(pageNumber: Int, onConfirm: () -> Unit, onDismiss: () -> Un
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+        }
+    )
+}
+
+/**
+ * Asked when leaving a drawing with unsaved changes. Back presses are often
+ * accidental, so dismissing the dialog (tapping outside, or Back again) keeps
+ * the user on the canvas, and Save is the primary action.
+ */
+@Composable
+fun UnsavedChangesDialog(
+    onSave: () -> Unit,
+    onDiscard: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.unsaved_changes_title)) },
+        text = { Text(stringResource(Res.string.unsaved_changes_desc)) },
+        confirmButton = {
+            TextButton(onClick = onSave) { Text(stringResource(Res.string.save)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDiscard) {
+                    Text(stringResource(Res.string.discard), color = MaterialTheme.colorScheme.error)
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.keep_drawing)) }
+            }
         }
     )
 }

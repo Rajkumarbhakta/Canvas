@@ -74,6 +74,10 @@
     <string name="tool_shape">Forma</string>
     <string name="save">Guardar</string>
     <string name="drawing_saved">Dibujo guardado</string>
+    <string name="unsaved_changes_title">¿Guardar los cambios?</string>
+    <string name="unsaved_changes_desc">Este dibujo tiene cambios sin guardar. Si sale sin guardar, se perderán.</string>
+    <string name="discard">Descartar</string>
+    <string name="keep_drawing">Seguir dibujando</string>
     <string name="rename">Renombrar</string>
     <string name="focus_mode">Modo de enfoque</string>
     <string name="exit_focus_mode">Salir del modo de enfoque</string>

@@ -74,6 +74,10 @@
     <string name="tool_shape">Фигура</string>
     <string name="save">Сохранить</string>
     <string name="drawing_saved">Рисунок сохранен</string>
+    <string name="unsaved_changes_title">Сохранить изменения?</string>
+    <string name="unsaved_changes_desc">В этом рисунке есть несохранённые изменения. Если выйти без сохранения, они будут потеряны.</string>
+    <string name="discard">Не сохранять</string>
+    <string name="keep_drawing">Продолжить рисовать</string>
     <string name="rename">Переименовать</string>
     <string name="focus_mode">Режим фокусировки</string>
     <string name="exit_focus_mode">Выйти из режима фокусировки</string>

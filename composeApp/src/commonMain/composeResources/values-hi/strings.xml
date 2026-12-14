@@ -74,6 +74,10 @@
     <string name="tool_shape">आकृति</string>
     <string name="save">सहेजें</string>
     <string name="drawing_saved">ड्राइंग सहेजी गई</string>
+    <string name="unsaved_changes_title">बदलाव सहेजें?</string>
+    <string name="unsaved_changes_desc">इस ड्राइंग में ऐसे बदलाव हैं जो सहेजे नहीं गए हैं। बिना सहेजे बाहर जाने पर वे खो जाएँगे।</string>
+    <string name="discard">छोड़ दें</string>
+    <string name="keep_drawing">ड्रॉ करना जारी रखें</string>
     <string name="rename">नाम बदलें</string>
     <string name="focus_mode">फ़ोकस मोड</string>
     <string name="exit_focus_mode">फ़ोकस मोड से बाहर निकलें</string>

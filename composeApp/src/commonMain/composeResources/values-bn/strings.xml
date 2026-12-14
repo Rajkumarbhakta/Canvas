@@ -74,6 +74,10 @@
     <string name="tool_shape">আকৃতি</string>
     <string name="save">সংরক্ষণ করুন</string>
     <string name="drawing_saved">অঙ্কন সংরক্ষিত হয়েছে</string>
+    <string name="unsaved_changes_title">পরিবর্তনগুলি সংরক্ষণ করবেন?</string>
+    <string name="unsaved_changes_desc">এই অঙ্কনে এমন পরিবর্তন আছে যা সংরক্ষণ করা হয়নি। সংরক্ষণ না করে বেরিয়ে গেলে সেগুলি হারিয়ে যাবে।</string>
+    <string name="discard">বাদ দিন</string>
+    <string name="keep_drawing">আঁকা চালিয়ে যান</string>
     <string name="rename">নাম পরিবর্তন করুন</string>
     <string name="focus_mode">ফোকাস মোড</string>
     <string name="exit_focus_mode">ফোকাস মোড থেকে বেরিয়ে আসুন</string>

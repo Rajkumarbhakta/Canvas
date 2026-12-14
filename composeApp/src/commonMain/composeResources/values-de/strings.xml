@@ -74,6 +74,10 @@
     <string name="tool_shape">Form</string>
     <string name="save">Speichern</string>
     <string name="drawing_saved">Zeichnung gespeichert</string>
+    <string name="unsaved_changes_title">Änderungen speichern?</string>
+    <string name="unsaved_changes_desc">Diese Zeichnung enthält nicht gespeicherte Änderungen. Wenn Sie sie ohne Speichern verlassen, gehen die Änderungen verloren.</string>
+    <string name="discard">Verwerfen</string>
+    <string name="keep_drawing">Weiterzeichnen</string>
     <string name="rename">Umbenennen</string>
     <string name="focus_mode">Fokusmodus</string>
     <string name="exit_focus_mode">Fokusmodus beenden</string>

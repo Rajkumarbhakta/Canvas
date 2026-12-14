@@ -2,9 +2,13 @@ package com.rkbapps.canvas.ui.screens.drawing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rkbapps.canvas.model.DrawingState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 class DrawingViewModel(
@@ -14,10 +18,20 @@ class DrawingViewModel(
     val state = repository.state
     val currentDesign = repository.currentDesign
     val uiState = repository.uiState
+    val hasUnsavedChanges = repository.hasUnsavedChanges
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun updateDrawingName(name: String) = repository.updateDrawingName(name)
 
     suspend fun buildCanvasFile(): ByteArray = repository.buildCanvasFile()
+
+    /**
+     * Saves and returns once the drawing is stored. Used before leaving the
+     * screen, where a save launched in [viewModelScope] could be cancelled
+     * when the screen closes.
+     */
+    suspend fun saveDesignNow(drawingState: DrawingState, name: String) =
+        withContext(Dispatchers.IO) { repository.saveDesign(drawingState, name) }
 
     fun onAction(action: DrawingAction) {
         when (action) {
@@ -47,6 +61,8 @@ class DrawingViewModel(
             // ── UI dialogs ─────────────────────────────────────────────────────
             DrawingAction.OnCloseNameEditDialog -> repository.showHideNameEditorDialog(false)
             DrawingAction.OnOpenNameEditDialog -> repository.showHideNameEditorDialog(true)
+            DrawingAction.OnOpenUnsavedChangesDialog -> repository.showHideUnsavedChangesDialog(true)
+            DrawingAction.OnCloseUnsavedChangesDialog -> repository.showHideUnsavedChangesDialog(false)
             DrawingAction.OnEnterFullScreen -> repository.changeFullScreen(true)
             DrawingAction.OnExitFullScreen -> repository.changeFullScreen(false)
             DrawingAction.OnEraserSelected -> repository.changeEraserSelection(true)
