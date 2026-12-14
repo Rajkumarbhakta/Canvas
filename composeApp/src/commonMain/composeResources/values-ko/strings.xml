@@ -74,6 +74,15 @@
     <string name="tool_shape">도형</string>
     <string name="save">저장</string>
     <string name="drawing_saved">그림이 저장되었습니다</string>
+    <string name="unsaved_changes_title">변경 사항을 저장할까요?</string>
+    <string name="unsaved_changes_desc">저장되지 않은 변경 사항이 있습니다. 저장하지 않고 나가면 변경 사항이 사라집니다.</string>
+    <string name="discard">저장 안 함</string>
+    <string name="keep_drawing">계속 그리기</string>
+    <string name="restore_draft_title">저장되지 않은 그림을 복원할까요?</string>
+    <string name="restore_draft_desc">“%1$s”에 Canvas가 종료될 때 저장되지 않은 변경 사항이 있습니다.</string>
+    <string name="restore">복원</string>
+    <string name="not_now">나중에</string>
+    <string name="draft_restored">저장되지 않은 변경 사항을 복원했습니다</string>
     <string name="rename">이름 바꾸기</string>
     <string name="focus_mode">집중 모드</string>
     <string name="exit_focus_mode">집중 모드 종료</string>

@@ -69,6 +69,7 @@ kotlin {
             implementation(libs.koin.compose.viewmodel.navigation)
             //navigation compose
             implementation(libs.androidx.navigation.compose)
+            implementation(libs.androidx.navigationevent.compose)
             // multiplatform settings
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.coroutines)

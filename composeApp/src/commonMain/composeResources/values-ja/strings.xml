@@ -74,6 +74,15 @@
     <string name="tool_shape">図形</string>
     <string name="save">保存</string>
     <string name="drawing_saved">図面を保存しました</string>
+    <string name="unsaved_changes_title">変更を保存しますか？</string>
+    <string name="unsaved_changes_desc">保存されていない変更があります。保存せずに戻ると、変更は失われます。</string>
+    <string name="discard">破棄</string>
+    <string name="keep_drawing">描き続ける</string>
+    <string name="restore_draft_title">保存されていない絵を復元しますか？</string>
+    <string name="restore_draft_desc">「%1$s」には、Canvas が終了したときに保存されていなかった変更があります。</string>
+    <string name="restore">復元</string>
+    <string name="not_now">後で</string>
+    <string name="draft_restored">保存されていなかった変更を復元しました</string>
     <string name="rename">名前を変更</string>
     <string name="focus_mode">フォーカスモード</string>
     <string name="exit_focus_mode">フォーカスモードを終了</string>

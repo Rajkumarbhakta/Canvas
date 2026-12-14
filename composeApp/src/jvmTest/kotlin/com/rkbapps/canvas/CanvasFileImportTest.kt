@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.rkbapps.canvas.db.AppDatabase
+import com.rkbapps.canvas.db.DraftStore
 import com.rkbapps.canvas.db.utils.toDomain
 import com.rkbapps.canvas.db.utils.toEntity
 import com.rkbapps.canvas.db.utils.toPathEntities
@@ -18,6 +19,7 @@ import com.rkbapps.canvas.ui.screens.home.HomeMessage
 import com.rkbapps.canvas.ui.screens.home.HomeRepository
 import com.rkbapps.canvas.util.IncomingFiles
 import kotlinx.coroutines.flow.first
+import okio.FileSystem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -34,7 +36,8 @@ class CanvasFileImportTest {
         .setDriver(BundledSQLiteDriver())
         .build()
     private val dao = database.drawingDao()
-    private val repository = HomeRepository(dao, IncomingFiles())
+    private val drafts = DraftStore(FileSystem.SYSTEM, FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "canvas-import-test-drafts")
+    private val repository = HomeRepository(dao, IncomingFiles(), drafts)
 
     @AfterTest
     fun closeDatabase() = database.close()

@@ -74,6 +74,15 @@
     <string name="tool_shape">Фигура</string>
     <string name="save">Сохранить</string>
     <string name="drawing_saved">Рисунок сохранен</string>
+    <string name="unsaved_changes_title">Сохранить изменения?</string>
+    <string name="unsaved_changes_desc">В этом рисунке есть несохранённые изменения. Если выйти без сохранения, они будут потеряны.</string>
+    <string name="discard">Не сохранять</string>
+    <string name="keep_drawing">Продолжить рисовать</string>
+    <string name="restore_draft_title">Восстановить несохранённый рисунок?</string>
+    <string name="restore_draft_desc">В рисунке «%1$s» есть изменения, которые не были сохранены при закрытии Canvas.</string>
+    <string name="restore">Восстановить</string>
+    <string name="not_now">Не сейчас</string>
+    <string name="draft_restored">Несохранённые изменения восстановлены</string>
     <string name="rename">Переименовать</string>
     <string name="focus_mode">Режим фокусировки</string>
     <string name="exit_focus_mode">Выйти из режима фокусировки</string>

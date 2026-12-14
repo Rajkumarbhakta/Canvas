@@ -6,11 +6,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
 import canvas.composeapp.generated.resources.Res
 import canvas.composeapp.generated.resources.untitled_drawing
+import com.rkbapps.canvas.db.DraftStore
 import com.rkbapps.canvas.db.dao.DrawingDao
 import com.rkbapps.canvas.db.utils.toDomain
 import com.rkbapps.canvas.db.utils.toEntity
 import com.rkbapps.canvas.db.utils.toPathEntities
 import com.rkbapps.canvas.model.CanvasPage
+import com.rkbapps.canvas.model.DrawingDraft
 import com.rkbapps.canvas.model.DrawingState
 import com.rkbapps.canvas.model.PathData
 import com.rkbapps.canvas.model.SavedDesign
@@ -23,18 +25,27 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class DrawingRepository(
     private val drawingDao: DrawingDao,
     private val imageSharer: ImageSharer,
+    private val draftStore: DraftStore,
     saveStateHandle: SavedStateHandle
 ) {
 
@@ -48,36 +59,123 @@ class DrawingRepository(
     private val _uiState = MutableStateFlow(DrawingScreenState())
     val uiState = _uiState.asStateFlow()
 
-    // ── Init: load existing design ────────────────────────────────────────────
+    // ── Unsaved changes ───────────────────────────────────────────────────────
+
+    /** What the drawing looked like when it was last loaded or saved. */
+    private val savedContent = MutableStateFlow(DrawingContent.of(_state.value, ""))
+
+    /**
+     * True while what is on screen differs from what was last saved, so leaving
+     * the screen would lose work. Tool choices, zoom and undo history don't count.
+     */
+    val hasUnsavedChanges: Flow<Boolean> =
+        combine(_state, _currentDesign, savedContent) { state, design, saved ->
+            DrawingContent.of(state, design.name) != saved
+        }.distinctUntilChanged()
+
+    // ── Init: load the drawing, and any draft of it ──────────────────────────
+
+    /** True once the saved drawing and its draft (if any) are on screen. */
+    private val isLoaded = MutableStateFlow(false)
 
     init {
         val draw = saveStateHandle.toRoute<Draw>()
-        draw.id?.let {
-            CoroutineScope(Dispatchers.IO).launch {
+        // A new drawing keeps its id in the saved state, so if the system closes the
+        // app in the background, the drawing reopens under the same id and finds its draft.
+        val designId = draw.id ?: saveStateHandle.get<String>(KEY_DESIGN_ID)
+        if (designId == null) saveStateHandle[KEY_DESIGN_ID] = _currentDesign.value.id
+
+        CoroutineScope(Dispatchers.IO).launch {
+            if (designId != null) {
                 delay(200.milliseconds)
-                val designWithPaths = drawingDao.getDesignWithPathsByStringId(it)
-                if (designWithPaths != null) {
-                    val design = designWithPaths.toDomain()
+                val design = drawingDao.getDesignWithPathsByStringId(designId)?.toDomain()
+                if (design != null) {
+                    savedContent.value = DrawingContent.of(design.state, design.name)
                     _currentDesign.update { design }
                     _state.update { design.state }
                     // Propagate legacy flag into UI state
                     _uiState.update { ui -> ui.copy(isLegacy = design.isLegacy) }
+                } else {
+                    // Never saved: only its draft exists.
+                    _currentDesign.update { it.copy(id = designId) }
                 }
             }
-        }
-        if (draw.id == null) {
-            // A new drawing starts out named in the user's language.
-            CoroutineScope(Dispatchers.Default).launch {
+            if (_currentDesign.value.name.isBlank()) {
+                // A new drawing starts out named in the user's language.
                 val untitled = getString(Res.string.untitled_drawing)
-                _currentDesign.update { if (it.name.isBlank()) it.copy(name = untitled) else it }
+                _currentDesign.update { it.copy(name = untitled) }
+                // The default name alone is not a change worth saving.
+                savedContent.update { it.copy(name = untitled) }
             }
+            // A draft the same as the saved drawing has nothing to restore; syncing drops it.
+            draftStore.read(_currentDesign.value.id)
+                ?.takeIf { DrawingContent.of(it.design.state, it.design.name) != savedContent.value }
+                ?.let(::restoreDraft)
+            isLoaded.value = true
         }
+    }
+
+    // ── Drafts: unsaved work kept on disk ─────────────────────────────────────
+
+    /** Draft writes and deletes run one at a time, so a late write can't outlive a delete. */
+    private val draftLock = Mutex()
+
+    /** Set when the user discards their changes; no draft is written after that. */
+    private var isDraftDiscarded = false
+
+    private fun restoreDraft(draft: DrawingDraft) {
+        _currentDesign.update { it.copy(name = draft.design.name) }
+        _state.update { draft.design.state }
+        _uiState.update { it.copy(isDraftRestored = true) }
+    }
+
+    fun onDraftRestoredShown() {
+        _uiState.update { it.copy(isDraftRestored = false) }
+    }
+
+    /**
+     * Keeps the draft in step with the drawing for as long as the caller runs it:
+     * written while there are unsaved changes, at most every [DRAFT_INTERVAL] so
+     * long drawing sessions don't write constantly, and deleted once there are none.
+     */
+    suspend fun keepDraftUpToDate() {
+        isLoaded.first { it }
+        combine(_state, _currentDesign, savedContent) { state, design, _ ->
+            DrawingContent.of(state, design.name)
+        }
+            .distinctUntilChanged()
+            .conflate()
+            .collect {
+                syncDraft()
+                delay(DRAFT_INTERVAL)
+            }
+    }
+
+    /** Writes the draft now if there is unsaved work, e.g. as the app goes to the background. */
+    suspend fun syncDraft() = draftLock.withLock {
+        if (!isLoaded.value || isDraftDiscarded) return@withLock
+        val design = _currentDesign.value
+        if (DrawingContent.of(_state.value, design.name) != savedContent.value) {
+            draftStore.write(design.copy(state = _state.value))
+        } else {
+            draftStore.delete(design.id)
+        }
+    }
+
+    /** The user chose to leave without saving: the draft goes too. */
+    suspend fun discardDraft() = draftLock.withLock {
+        isDraftDiscarded = true
+        draftStore.delete(_currentDesign.value.id)
     }
 
     // ── UI dialog helpers ─────────────────────────────────────────────────────
 
     fun showHideNameEditorDialog(value: Boolean) {
         _uiState.update { it.copy(isEditDrawingNameDialogVisible = value) }
+    }
+
+    fun showHideUnsavedChangesDialog(value: Boolean) {
+        _uiState.update { it.copy(isUnsavedChangesDialogVisible = value) }
     }
 
     fun changeFullScreen(value: Boolean) {
@@ -480,6 +578,10 @@ class DrawingRepository(
 
         val newDbId = drawingDao.upsertDesignWithPaths(current.toEntity(), current.toPathEntities())
         _currentDesign.update { current.copy(pId = newDbId) }
+        // Strokes drawn while the save ran are still unsaved: compare against the snapshot.
+        savedContent.value = DrawingContent.of(drawingState, name)
+        // Saved, so the draft is no longer needed (or still is, if more was drawn meanwhile).
+        syncDraft()
     }
 
     /**
@@ -510,5 +612,10 @@ class DrawingRepository(
             isLegacy = _uiState.value.isLegacy,
             currentPageIndex = _uiState.value.currentPageIndex,
         )
+    }
+
+    companion object {
+        private const val KEY_DESIGN_ID = "designId"
+        private val DRAFT_INTERVAL = 2.seconds
     }
 }

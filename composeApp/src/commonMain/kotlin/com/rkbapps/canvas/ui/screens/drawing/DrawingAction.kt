@@ -31,6 +31,14 @@ sealed interface DrawingAction {
     // ── UI dialogs ────────────────────────────────────────────────────────────
     data object OnOpenNameEditDialog : DrawingAction
     data object OnCloseNameEditDialog : DrawingAction
+    /** Leaving with unsaved changes: ask whether to save them first. */
+    data object OnOpenUnsavedChangesDialog : DrawingAction
+    data object OnCloseUnsavedChangesDialog : DrawingAction
+    data object OnDraftRestoredShown : DrawingAction
+
+    // ── Drafts ────────────────────────────────────────────────────────────────
+    /** Write the draft of unsaved work now, e.g. as the app goes to the background. */
+    data object SaveDraft : DrawingAction
     data object OnEnterFullScreen : DrawingAction
     data object OnExitFullScreen : DrawingAction
     data object OnEraserSelected : DrawingAction

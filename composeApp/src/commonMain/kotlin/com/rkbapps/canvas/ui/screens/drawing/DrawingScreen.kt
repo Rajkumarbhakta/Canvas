@@ -25,15 +25,22 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import canvas.composeapp.generated.resources.Res
+import canvas.composeapp.generated.resources.draft_restored
 import canvas.composeapp.generated.resources.drawing_saved
 import canvas.composeapp.generated.resources.file_export_failed
 import canvas.composeapp.generated.resources.file_exported
 import com.rkbapps.canvas.model.canvasFileName
 import com.rkbapps.canvas.ui.screens.drawing.composables.EditDrawingNameDialog
 import com.rkbapps.canvas.ui.screens.drawing.composables.MobileDrawingLayout
+import com.rkbapps.canvas.ui.screens.drawing.composables.UnsavedChangesDialog
 import com.rkbapps.canvas.ui.screens.drawing.composables.WideDrawingLayout
 import com.rkbapps.canvas.ui.screens.drawing.composables.ZOOM_STEP
 import com.rkbapps.canvas.ui.screens.drawing.utils.DrawingTool
@@ -55,6 +62,7 @@ fun DrawingScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentDesign by viewModel.currentDesign.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val hasUnsavedChanges by viewModel.hasUnsavedChanges.collectAsStateWithLifecycle()
 
     val widthSizeClass = getWindowSize().widthSizeClass
 
@@ -81,6 +89,71 @@ fun DrawingScreen(
     val onSave: () -> Unit = {
         viewModel.onAction(DrawingAction.SaveDesign(state, currentDesign.name))
         showMessage(savedMessage)
+    }
+
+    // ── Leaving: never lose unsaved work to a stray Back press ────────────────
+    // Set once the user has chosen to leave, so the save-then-leave path can't
+    // be triggered twice and Back is no longer intercepted on the way out.
+    var isLeaving by remember { mutableStateOf(false) }
+    val leave: () -> Unit = {
+        isLeaving = true
+        navController.navigateUp()
+    }
+    val onBack: () -> Unit = {
+        if (hasUnsavedChanges) viewModel.onAction(DrawingAction.OnOpenUnsavedChangesDialog)
+        else leave()
+    }
+    // Only intercepts while there is something to lose; otherwise system Back
+    // (and its predictive animation) goes straight to the previous screen.
+    val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = backState,
+        isBackEnabled = hasUnsavedChanges && !isLeaving,
+        onBackCompleted = onBack
+    )
+
+    if (uiState.isUnsavedChangesDialogVisible) {
+        UnsavedChangesDialog(
+            onSave = {
+                if (!isLeaving) {
+                    isLeaving = true
+                    viewModel.onAction(DrawingAction.OnCloseUnsavedChangesDialog)
+                    scope.launch {
+                        // Wait for the save to finish: leaving first would close the
+                        // screen and could cancel it.
+                        viewModel.saveDesignNow(state, currentDesign.name)
+                        navController.navigateUp()
+                    }
+                }
+            },
+            onDiscard = {
+                if (!isLeaving) {
+                    isLeaving = true
+                    viewModel.onAction(DrawingAction.OnCloseUnsavedChangesDialog)
+                    scope.launch {
+                        // Remove the draft first, or it would be offered again next time.
+                        viewModel.discardDraft()
+                        navController.navigateUp()
+                    }
+                }
+            },
+            onDismiss = { viewModel.onAction(DrawingAction.OnCloseUnsavedChangesDialog) }
+        )
+    }
+
+    // ── Drafts: unsaved work survives the app being closed or killed ─────────
+    // Drafts are also written every few seconds while drawing; this catches the
+    // last strokes before the system gets a chance to close the app.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.onAction(DrawingAction.SaveDraft)
+    }
+
+    val draftRestoredMessage = stringResource(Res.string.draft_restored)
+    LaunchedEffect(uiState.isDraftRestored) {
+        if (uiState.isDraftRestored) {
+            viewModel.onAction(DrawingAction.OnDraftRestoredShown)
+            showMessage(draftRestoredMessage)
+        }
     }
 
     // ── Export as a Canvas file (paged drawings, where files are supported) ───
@@ -163,7 +236,7 @@ fun DrawingScreen(
                 onSave = onSave,
                 onExportFile = onExportFile,
                 onAction = viewModel::onAction,
-                navigateBack = { navController.navigateUp() }
+                navigateBack = onBack
             )
         } else {
             WideDrawingLayout(
@@ -177,7 +250,7 @@ fun DrawingScreen(
                 onSave = onSave,
                 onExportFile = onExportFile,
                 onAction = viewModel::onAction,
-                navigateBack = { navController.navigateUp() }
+                navigateBack = onBack
             )
         }
     }

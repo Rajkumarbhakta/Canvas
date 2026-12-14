@@ -1,6 +1,7 @@
 package com.rkbapps.canvas.ui.screens.home
 
 import androidx.compose.ui.graphics.Color
+import com.rkbapps.canvas.db.DraftStore
 import com.rkbapps.canvas.db.dao.DrawingDao
 import com.rkbapps.canvas.db.utils.toDomain
 import com.rkbapps.canvas.db.utils.toEntity
@@ -8,6 +9,7 @@ import com.rkbapps.canvas.db.utils.toPathEntities
 import com.rkbapps.canvas.model.CanvasFileError
 import com.rkbapps.canvas.model.CanvasFileException
 import com.rkbapps.canvas.model.CanvasPage
+import com.rkbapps.canvas.model.DrawingDraft
 import com.rkbapps.canvas.model.DrawingState
 import com.rkbapps.canvas.model.PathData
 import com.rkbapps.canvas.model.SavedDesign
@@ -27,7 +29,8 @@ import kotlinx.coroutines.withContext
 
 class HomeRepository (
     private val drawingDao: DrawingDao,
-    incomingFiles: IncomingFiles
+    incomingFiles: IncomingFiles,
+    private val draftStore: DraftStore,
 ) {
     private val _selectedProjectForDelete = MutableStateFlow<SavedDesign?>(null)
     val selectedProjectForDelete = _selectedProjectForDelete.asStateFlow()
@@ -119,10 +122,19 @@ class HomeRepository (
         }
     }
 
-    suspend fun deleteDesign(id: Long){
-        drawingDao.deleteDesignById(id)
+    suspend fun deleteDesign(design: SavedDesign){
+        drawingDao.deleteDesignById(design.pId)
+        // Otherwise the deleted drawing would be offered back as an unsaved one.
+        draftStore.delete(design.id)
         _selectedProjectForDelete.value = null
     }
+
+    // ── Drafts ────────────────────────────────────────────────────────────────
+
+    /** Unsaved drawings left behind when the app was closed, most recent first. */
+    suspend fun loadDrafts(): List<DrawingDraft> = draftStore.readAll()
+
+    suspend fun discardDraft(draft: DrawingDraft) = draftStore.delete(draft.design.id)
 
 
 }

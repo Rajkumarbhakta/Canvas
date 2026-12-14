@@ -94,6 +94,7 @@ import canvas.composeapp.generated.resources.clear_search
 import canvas.composeapp.generated.resources.confirm_deletion
 import canvas.composeapp.generated.resources.delete
 import canvas.composeapp.generated.resources.delete_confirmation
+import canvas.composeapp.generated.resources.discard
 import canvas.composeapp.generated.resources.draw
 import canvas.composeapp.generated.resources.drawing_imported
 import canvas.composeapp.generated.resources.export_as_file
@@ -111,9 +112,13 @@ import canvas.composeapp.generated.resources.no_designs
 import canvas.composeapp.generated.resources.no_designs_desc
 import canvas.composeapp.generated.resources.no_search_results
 import canvas.composeapp.generated.resources.no_search_results_desc
+import canvas.composeapp.generated.resources.not_now
 import canvas.composeapp.generated.resources.open
 import canvas.composeapp.generated.resources.pages_count
 import canvas.composeapp.generated.resources.please_wait
+import canvas.composeapp.generated.resources.restore
+import canvas.composeapp.generated.resources.restore_draft_desc
+import canvas.composeapp.generated.resources.restore_draft_title
 import canvas.composeapp.generated.resources.search_here
 import canvas.composeapp.generated.resources.settings
 import canvas.composeapp.generated.resources.short_date
@@ -121,6 +126,7 @@ import canvas.composeapp.generated.resources.today
 import canvas.composeapp.generated.resources.untitled_drawing
 import canvas.composeapp.generated.resources.yesterday
 import com.rkbapps.canvas.model.CanvasFileError
+import com.rkbapps.canvas.model.DrawingDraft
 import com.rkbapps.canvas.model.PathData
 import com.rkbapps.canvas.model.SavedDesign
 import com.rkbapps.canvas.model.canvasFileName
@@ -167,6 +173,7 @@ fun HomeScreen(
     val allDesign by viewModel.allDesign.collectAsStateWithLifecycle()
     val migrationStatus by viewModel.migrationState.collectAsStateWithLifecycle()
     val currentDeletableProject by viewModel.selectedProjectForDelete.collectAsStateWithLifecycle()
+    val recoveredDrafts by viewModel.recoveredDrafts.collectAsStateWithLifecycle()
 
     if (migrationStatus.isLoading) {
         AlertDialog(
@@ -190,8 +197,22 @@ fun HomeScreen(
             projectName = it.name,
             onCancel = { viewModel.selectDesignForDelete(null) }
         ) {
-            viewModel.deleteDesign(it.pId)
+            viewModel.deleteDesign(it)
         }
+    }
+
+    // ── Unsaved drawings left when the app last closed ────────────────────────
+    // Not while migrating: that dialog has to stay on top until it is done.
+    recoveredDrafts.firstOrNull()?.takeIf { !migrationStatus.isLoading }?.let { draft ->
+        RestoreDraftDialog(
+            draft = draft,
+            onRestore = {
+                viewModel.onRestoreDraft(draft)
+                navController.navigate(route = Draw(draft.design.id))
+            },
+            onDiscard = { viewModel.onDiscardDraft(draft) },
+            onDismiss = viewModel::onPostponeDrafts
+        )
     }
 
     // ── Canvas files: import, export, and telling the user how it went ────────
@@ -731,6 +752,35 @@ fun DeleteConfirmationDialog(projectName: String, onCancel: () -> Unit, onDone: 
         },
         dismissButton = {
             TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
+        }
+    )
+}
+
+/**
+ * Offers back a drawing whose changes were never saved, e.g. because the app was
+ * closed or killed while it was open. Dismissing keeps it for the next launch.
+ */
+@Composable
+fun RestoreDraftDialog(
+    draft: DrawingDraft,
+    onRestore: () -> Unit,
+    onDiscard: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.restore_draft_title)) },
+        text = { Text(stringResource(Res.string.restore_draft_desc, draft.design.name)) },
+        confirmButton = {
+            TextButton(onClick = onRestore) { Text(stringResource(Res.string.restore)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDiscard) {
+                    Text(stringResource(Res.string.discard), color = MaterialTheme.colorScheme.error)
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.not_now)) }
+            }
         }
     )
 }

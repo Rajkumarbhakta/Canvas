@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesSerializer
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.rkbapps.canvas.db.AppDatabase
+import com.rkbapps.canvas.db.DraftStore
 import com.rkbapps.canvas.db.old_db.DbManager
 import com.rkbapps.canvas.db.old_db.DbManagerImpl
 import com.rkbapps.canvas.db.PreferenceManager.Companion.DATASTORE_FILE_NAME
@@ -34,6 +35,19 @@ actual val platformModule = module {
     singleOf<DbManager>(::DbManagerImpl)
     singleOf<ImageSharer>(::ImageSharerNative)
     single<AppLocaleManager> { AppLocalManagerNative() }
+    single {
+        val documentDirectory: NSURL? = NSFileManager.defaultManager.URLForDirectory(
+            directory = NSDocumentDirectory,
+            inDomain = NSUserDomainMask,
+            appropriateForURL = null,
+            create = false,
+            error = null,
+        )
+        DraftStore(
+            fileSystem = FileSystem.SYSTEM,
+            directory = (requireNotNull(documentDirectory).path + "/${DraftStore.DIRECTORY_NAME}").toPath()
+        )
+    }
     single<DataStore<Preferences>?> {
         PreferenceDataStoreFactory.create(
             storage = OkioStorage(
