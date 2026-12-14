@@ -42,6 +42,11 @@ class HomeViewModel(
     val messages = _messages.receiveAsFlow()
 
 
+    // Declared before init: init loads into it, on a dispatcher that runs at once.
+    private val _recoveredDrafts = MutableStateFlow<List<DrawingDraft>>(emptyList())
+    /** Unsaved drawings left by a session that ended unsaved, offered back one at a time. */
+    val recoveredDrafts = _recoveredDrafts.asStateFlow()
+
     init {
         viewModelScope.launch {
             dataMigrationManager.migrateIfRequired()
@@ -56,10 +61,6 @@ class HomeViewModel(
     }
 
     // ── Drafts ────────────────────────────────────────────────────────────────
-    private val _recoveredDrafts = MutableStateFlow<List<DrawingDraft>>(emptyList())
-    /** Unsaved drawings to offer back, one at a time. */
-    val recoveredDrafts = _recoveredDrafts.asStateFlow()
-
     /** The drawing screen restores the draft itself when it opens the drawing. */
     fun onRestoreDraft(draft: DrawingDraft) = forget(draft)
 
